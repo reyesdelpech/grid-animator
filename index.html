@@ -71,6 +71,9 @@ summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visi
 .row label{font:400 12px var(--font-mono);color:var(--color-ui-label)}
 .row output,.mono{font:500 12px var(--font-mono);color:var(--color-ui-value)}
 .row.range .w{grid-column:1/-1}
+.row.range output{cursor:text;border-bottom:1px dashed transparent}
+.row.range output:hover,.row.range output:focus-visible{border-bottom-color:var(--color-ui-label)}
+.row .numedit{grid-column:2;grid-row:1;width:76px;box-sizing:border-box;padding:2px 8px;text-align:right;font:500 12px var(--font-mono);color:var(--color-ui-value);background:var(--color-ui-field);border:1px solid var(--color-ui-outline-strong);border-radius:8px}
 .w{position:relative;height:28px}
 .z{position:absolute;left:calc(50% - 1px);width:2px;height:5px;background:var(--color-ui-label);border-radius:1px;pointer-events:none}
 .z.t{top:1px}.z.b{bottom:1px}
@@ -250,7 +253,7 @@ body.recording #btnVideo{box-shadow:none}
 <body>
 <div class="app">
   <aside class="rail">
-    <div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1c33df"/><circle cx="14" cy="14" r="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg><div class="ttl"><h1>Grid Animator</h1><span class="ver" title="Beta release">Beta v1.0.0</span></div></div><p>Turn a pile of images into a moving grid for posts and reels.</p><p class="by">by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p></div>
+    <div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1c33df"/><circle cx="14" cy="14" r="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg><div class="ttl"><h1>Grid Animator</h1><span class="ver" title="Beta release">Beta v1.0.1</span></div></div><p>Turn a pile of images into a moving grid for posts and reels.</p><p class="by">by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p></div>
     <details open>
       <summary>Images</summary>
       <div class="body">
@@ -287,7 +290,7 @@ body.recording #btnVideo{box-shadow:none}
   </main>
 </div>
 <div id="about" role="dialog" aria-modal="true" aria-label="About Grid Animator"><div id="aboutCard"><button id="aboutClose" type="button" aria-label="Close">✕</button>
-<div class="ver">Beta v1.0.0</div><h2>About Grid Animator</h2><p class="byline">Created by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p>
+<div class="ver">Beta v1.0.1</div><h2>About Grid Animator</h2><p class="byline">Created by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p>
 <h3>What it does</h3>
 <p>Turn a pile of images into a moving grid for posts and reels. Pick a layout, shape the tiles, add a reveal and some motion, then save a PNG or record a looping video.</p>
 <p>Everything runs in your browser. Your images are not uploaded anywhere.</p>
@@ -1161,6 +1164,47 @@ function buildControls(){
           input=el('input',{type:'range',id,min:it.min,max:it.max,step:it.step});
           val=el('output',{for:id});row.append(lab,val,el('div',{class:'w'},it.bi?[el('i',{class:'z t'}),el('i',{class:'z b'})]:null,input));
           input.addEventListener('input',()=>setKey(it.key,parseFloat(input.value)));
+          /* click the number to type a value: Enter or click away applies it, Esc cancels, arrow keys nudge */
+          val.tabIndex=0;val.setAttribute('role','button');val.title='Click to type a value';
+          const openEdit=()=>{
+            if(input.disabled||val.style.display==='none')return;
+            const ed=document.createElement('input');ed.type='text';ed.className='numedit';ed.value=String(P[it.key]);
+            ed.setAttribute('inputmode','decimal');ed.setAttribute('aria-label',(lab.textContent||'Value')+', type a number');
+            val.style.display='none';val.after(ed);ed.focus();ed.select();
+            let done=false;
+            const apply=v=>{
+              v=Math.min(it.max,Math.max(it.min,v));v=+(Math.round((v-it.min)/it.step)*it.step+it.min).toFixed(4);
+              input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}));
+            };
+            const finish=commit=>{
+              if(done)return;done=true;
+              if(commit){const m=ed.value.replace(',','.').match(/-?\d*\.?\d+/);if(m)apply(parseFloat(m[0]))}
+              ed.remove();val.style.display='';
+            };
+            ed.addEventListener('keydown',e=>{
+              e.stopPropagation();
+              if(e.key==='Enter'){e.preventDefault();finish(true);val.focus()}
+              else if(e.key==='Escape'){e.preventDefault();finish(false);val.focus()}
+              else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+                e.preventDefault();const m=ed.value.replace(',','.').match(/-?\d*\.?\d+/),cur=m?parseFloat(m[0]):P[it.key];
+                const nv=Math.min(it.max,Math.max(it.min,cur+(e.key==='ArrowUp'?1:-1)*it.step*(e.shiftKey?10:1)));
+                ed.value=String(+nv.toFixed(4));ed.select();
+              }
+            });
+            ed.addEventListener('blur',()=>finish(true));
+          };
+          val.addEventListener('click',openEdit);
+          val.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openEdit()}});
+          if(it.min<0&&it.max>0){ /* double-click the handle of a slider that has negative and positive values: back to 0 */
+            input.title='Double-click the handle to reset to 0';
+            const onHandle=e=>{const r=input.getBoundingClientRect(),p=(parseFloat(input.value)-it.min)/(it.max-it.min);return Math.abs(e.clientX-(r.left+12+(r.width-24)*p))<=16};
+            let downs=[];
+            input.addEventListener('pointerdown',e=>{downs.push(onHandle(e));if(downs.length>2)downs.shift()},true);
+            input.addEventListener('dblclick',()=>{
+              if(downs.length<2||!downs[0]||!downs[1])return;
+              input.value=0;input.dispatchEvent(new Event('input',{bubbles:true}));downs=[];
+            });
+          }
         }else if(it.type==='select'){
           input=el('select',{id},it.options.map(o=>el('option',{value:o[0],text:o[1]})));
           row.append(lab,input);
@@ -1414,9 +1458,11 @@ function saveBlob(blob,name){
 $('gateClose').addEventListener('click',closeGate);
 $('gate').addEventListener('click',e=>{if(e.target===$('gate'))closeGate()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('gate').classList.contains('on'))closeGate()});
+/* file names: gridanimator-{layout}-{ratio}-{width}x{height}, e.g. gridanimator-masonry-4x5-1080x1350.mp4 */
+const fileBase=()=>`gridanimator-${P.preset}-${String(P.format).replace(':','x')}-${W}x${H}`;
 $('btnPng').addEventListener('click',()=>{
   render(S.t);
-  cv.toBlob(b=>b?saveBlob(b,`grid-${P.preset}-${W}x${H}.png`):toast('Could not render PNG'),'image/png');
+  cv.toBlob(b=>b?saveBlob(b,`${fileBase()}.png`):toast('Could not render PNG'),'image/png');
 });
 let rec=null;
 function pickMime(){
@@ -1438,7 +1484,7 @@ function startRecordingLive(){
     stream.getTracks().forEach(t=>t.stop());rec=null;setVideoBtn();
     if(r.cancelled){toast('Recording cancelled');return}
     playDone();
-    await saveBlob(new Blob(chunks,{type:mime.type.split(';')[0]}),`grid-animator-${P.preset}-${W}x${H}.${mime.ext}`);
+    await saveBlob(new Blob(chunks,{type:mime.type.split(';')[0]}),`${fileBase()}.${mime.ext}`);
   };
   S.playing=true;S.t=0;mr.start(200);
   toast('Recording one loop. Keep this tab visible until it finishes.');
@@ -1567,7 +1613,7 @@ async function startRecording(){
     if(!chunks.length)throw new Error('no frames were encoded');
     const blob=pick.kind==='mp4'?muxMP4(chunks,desc,pick.ew,pick.eh,fps):muxWebM(chunks,pick.id,pick.ew,pick.eh,fps);
     rec=null;setVideoBtn();playDone();
-    await saveBlob(blob,`grid-animator-${P.preset}-${W}x${H}.${pick.kind}`);
+    await saveBlob(blob,`${fileBase()}.${pick.kind}`);
   }catch(e){
     toast('Could not render the video: '+((e&&e.message)||'unknown error'));
   }finally{
