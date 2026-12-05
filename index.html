@@ -55,9 +55,9 @@ button,input,select{font:inherit;color:inherit}
 .brand p{margin:0;color:var(--color-ui-caption);font:400 11px/1.4 var(--font-mono)}
 .ttl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .ver{padding:3px 8px;border-radius:24px;background:var(--color-main-yellow);color:#000;font:500 10px/1.2 var(--font-mono);white-space:nowrap}
-.brand .by{color:var(--color-ui-label)}
-.brand .by a{color:var(--color-ui-value);text-decoration:underline;text-underline-offset:2px}
-.brand .by a:hover{text-decoration-thickness:2px}
+.brand .bylink{color:var(--color-ui-value);font-weight:700;text-decoration:none;white-space:nowrap}
+.brand .bylink svg{margin-left:2px;vertical-align:-1px}
+.brand .bylink:hover{text-decoration:underline;text-underline-offset:3px}
 .logo{display:flex;align-items:center;gap:12px}
 details{border-top:1px solid var(--color-ui-line)}
 summary{cursor:pointer;list-style:none;padding:18px 28px;font:700 15px/1 var(--font-display);font-stretch:112%;color:var(--color-ui-ink);display:flex;justify-content:space-between;align-items:center}
@@ -95,7 +95,12 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px
 .btn:hover{box-shadow:inset 0 0 0 2px var(--color-ui-outline-strong)}
 .btn.primary{background:var(--color-main-blue);color:#fff;box-shadow:none}
 .btn.accent{background:var(--color-main-yellow);color:#000;box-shadow:none}
-.btn.primary:hover,.btn.accent:hover{filter:brightness(1.08);box-shadow:none}
+.btn.primary,.btn.accent{transition:transform .14s ease,box-shadow .14s ease,filter .14s ease}
+.btn.primary:hover{filter:brightness(1.22);transform:translateY(-2px);box-shadow:0 6px 16px -4px color-mix(in srgb,var(--color-main-blue) 70%,transparent),0 0 0 3px color-mix(in srgb,var(--color-main-blue) 30%,transparent)}
+.btn.accent:hover{filter:brightness(.93) saturate(1.1);transform:translateY(-2px);box-shadow:0 6px 16px -4px color-mix(in srgb,var(--color-main-yellow) 80%,transparent),0 0 0 3px color-mix(in srgb,var(--color-main-yellow) 40%,transparent)}
+.btn.primary:active,.btn.accent:active{transform:translateY(0) scale(.97);filter:brightness(.9);box-shadow:none}
+body.recording #btnVideo:hover{filter:brightness(.9);transform:none}
+@media (prefers-reduced-motion:reduce){.btn.primary,.btn.accent{transition:none}.btn.primary:hover,.btn.accent:hover{transform:none}}
 .btn:disabled{opacity:.5;cursor:default}
 .hint{margin:0;color:var(--color-ui-caption);font:400 11px/1.5 var(--font-mono)}
 .drop{border:1px dashed var(--color-ui-outline-strong);border-radius:16px;padding:14px;text-align:center;color:var(--color-ui-caption);font:400 11px var(--font-mono)}
@@ -110,11 +115,12 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:24px;height:24px
 .preset:hover{border-color:var(--color-ui-outline-strong)}
 .preset[aria-pressed="true"]{background:var(--color-main-blue);border-color:var(--color-main-blue);color:#fff}
 .stage{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--color-ui-stage)}
-.stage-top{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:24px 40px;flex-wrap:wrap}
+.stage-top{display:flex;justify-content:flex-start;align-items:center;gap:12px;padding:24px 40px;flex-wrap:wrap}
 .hud{position:absolute;left:16px;bottom:12px;z-index:2;display:grid;grid-template-columns:auto auto;gap:2px 12px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--color-ui-bg) 88%,transparent);border:1px solid var(--color-ui-outline);pointer-events:none}
 .hud span{font:400 11px var(--font-mono);color:var(--color-ui-label)}
 .hud b{font:500 11px var(--font-mono);color:var(--color-ui-value)}
-.actions{display:flex;gap:12px;align-items:center}
+.actions{display:flex;gap:12px;align-items:center;justify-content:space-between;flex:1 1 auto;flex-wrap:wrap}
+.gen{display:flex;gap:12px;align-items:center;margin-left:auto}
 .themebtn{width:44px;height:44px;padding:0}
 .canvas-wrap{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px}
 .edbar{position:absolute;left:10px;top:10px;z-index:3;display:flex;flex-direction:column;gap:2px;padding:4px;background:var(--color-ui-bg);border:1px solid var(--color-ui-outline);border-radius:16px}
@@ -154,6 +160,87 @@ canvas#cv{background:var(--color-ui-canvas);display:block}
 #dropveil{position:fixed;inset:0;border:3px dashed var(--color-main-yellow);background:rgba(0,0,0,.45);color:#fff;display:none;place-items:center;font-size:18px;z-index:9}
 #dropveil.on{display:grid}
 .expbtns{display:flex;gap:12px}
+.seg .gearbtn{border:0;background:transparent;color:var(--color-ui-ink);padding:6px 10px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;transition:background .14s ease}
+.seg .gearbtn:hover{background:color-mix(in srgb,var(--color-main-yellow) 30%,transparent)}
+.seg .gearbtn[aria-expanded="true"]{background:var(--color-main-yellow);color:#000}
+.seg .gearbtn:focus-visible{outline:2px solid var(--color-main-yellow);outline-offset:2px}
+.seg .sepv{width:1px;align-self:stretch;margin:3px 4px;background:var(--color-ui-outline-strong);opacity:.5}
+.stage-top{position:relative}
+.exppop{position:absolute;left:40px;top:76px;z-index:30;width:360px;max-width:calc(100% - 24px);background:var(--color-ui-raised);color:var(--color-ui-ink);border-radius:20px;box-shadow:0 18px 50px -12px rgba(0,0,0,.45),0 0 0 1px var(--color-ui-outline);padding:18px 18px 16px}
+.exppop[hidden]{display:none}
+.exppop::before{content:"";position:absolute;top:-7px;left:var(--arrow,200px);width:14px;height:14px;background:var(--color-ui-raised);transform:rotate(45deg);box-shadow:-1px -1px 0 0 var(--color-ui-outline)}
+.exppop h3{margin:0 0 2px;font:700 14px var(--font-body);display:flex;align-items:center;gap:8px}
+.exppop h3 .chip{background:var(--color-main-yellow);color:#000;border-radius:12px;padding:2px 9px;font:700 11px var(--font-mono);letter-spacing:.04em}
+.exppop .sub{margin:0 0 12px;color:var(--color-ui-caption);font:400 11px/1.4 var(--font-mono)}
+.exppop .xrow{display:flex;flex-direction:column;gap:6px;padding:9px 0;border-top:1px solid var(--color-ui-line)}
+.exppop .xrow>span{font:700 12px var(--font-body)}
+.exppop .seg{align-self:flex-start;flex-wrap:wrap}
+.exppop .seg button{padding:6px 11px;min-width:40px}
+.exppop .est{margin:6px 0 0;padding:9px 12px;border-radius:12px;background:var(--color-ui-field);font:500 12px/1.4 var(--font-mono);color:var(--color-ui-ink)}
+.hint{white-space:pre-line}
+.exppop .note{margin:6px 0 0;color:var(--color-ui-caption);font:400 11px/1.4 var(--font-mono)}
+
+.guidebtn{position:relative}
+.brandbtns{margin-left:auto;display:flex;gap:6px;align-items:center}
+.btn.rb{width:32px;height:32px;padding:0}
+.guidebtn .gdot{top:-3px;right:-2px}
+.gdot{position:absolute;top:2px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--color-main-orange);box-shadow:0 0 0 2px var(--color-ui-stage)}
+.gdot[hidden]{display:none}
+.ablinks a{color:var(--color-ui-value);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+#guide{position:fixed;inset:0;z-index:8800;display:none;flex-direction:column;background:var(--color-ui-bg);color:var(--color-ui-ink)}
+#guide.on{display:flex}
+#guideTop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;border-bottom:1px solid var(--color-ui-line);flex-shrink:0}
+#guideTop .gt-l{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+#guideTop .gt-name{font:700 16px var(--font-display);font-stretch:112%}
+.gtabs{display:inline-flex;border-radius:24px;box-shadow:inset 0 0 0 1px var(--color-ui-outline-strong);padding:3px}
+.gtabs button{border:0;background:transparent;color:var(--color-ui-ink);font:700 13px var(--font-body);padding:8px 16px;border-radius:20px;cursor:pointer}
+.gtabs button[aria-selected="true"]{background:var(--color-main-yellow);color:#000}
+.gtabs button:not([aria-selected="true"]):hover{background:color-mix(in srgb,var(--color-main-yellow) 30%,transparent)}
+#guideClose{width:40px;height:40px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px var(--color-ui-outline-strong);background:transparent;color:var(--color-ui-ink);font-size:16px;cursor:pointer}
+#guideClose:hover{box-shadow:inset 0 0 0 2px var(--color-ui-outline-strong)}
+#guideMain{flex:1;min-height:0;display:grid;grid-template-columns:260px 1fr}
+#guide.show-log #guideMain{grid-template-columns:1fr}
+#guideNav{overflow-y:auto;padding:24px 16px 24px 28px;border-right:1px solid var(--color-ui-line);display:flex;flex-direction:column;gap:2px}
+#guideNav a{display:block;padding:8px 12px;border-radius:12px;color:var(--color-ui-label);font:500 13px var(--font-body);text-decoration:none}
+#guideNav a:hover{background:var(--color-ui-field)}
+#guideNav a.on{background:var(--color-ui-field);color:var(--color-ui-ink);font-weight:700;box-shadow:inset 3px 0 0 var(--color-main-blue)}
+#guideBody,#guideLogWrap{overflow-y:auto;padding:32px 48px 80px;min-height:0}
+#guideBody>section,#guideLogWrap>*{max-width:720px}
+#guide.show-log #guideNav,#guide.show-log #guideBody{display:none}
+#guide:not(.show-log) #guideLogWrap{display:none}
+#guideBody section{padding-bottom:36px;margin-bottom:32px;border-bottom:1px solid var(--color-ui-line)}
+#guideBody section:last-child{border-bottom:0}
+#guide h2{margin:0 0 14px;font:700 26px/1.1 var(--font-display);font-stretch:112%}
+#guide h4{margin:22px 0 8px;font:400 12px var(--font-mono);color:var(--color-ui-label);text-transform:uppercase;letter-spacing:.04em}
+#guide p,#guide li{font:400 14px/1.6 var(--font-body);color:var(--color-ui-ink)}
+#guide p{margin:0 0 12px}
+#guide ul,#guide ol{margin:0 0 12px;padding-left:22px}
+#guide li{margin:5px 0}
+#guide li b,#guide p b{font-weight:700}
+#guide code{font:500 12px var(--font-mono);background:var(--color-ui-field);padding:2px 6px;border-radius:6px}
+#guide .tip{padding:12px 16px;border-radius:12px;background:var(--color-ui-field);box-shadow:inset 3px 0 0 var(--color-main-yellow)}
+#guide .gsub{color:var(--color-ui-caption);font:400 12px var(--font-mono)}
+#guideLog article{padding:18px 0;border-top:1px solid var(--color-ui-line)}
+#guideLog header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#guideLog h3{margin:0;font:700 18px var(--font-display);font-stretch:112%}
+#guideLog header span{font:400 12px var(--font-mono);color:var(--color-ui-caption)}
+#guideLog mark{background:var(--color-main-yellow);color:#000;border-radius:12px;padding:2px 9px;font:700 11px var(--font-mono)}
+@media(max-width:760px){
+ #guideMain{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ #guideNav{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--color-ui-line);padding:10px 16px}
+ #guideNav a{white-space:nowrap}
+ #guideBody,#guideLogWrap{padding:24px 20px 60px}
+ #guideTop{padding:12px 16px}
+}
+.savegrp{display:inline-flex;align-items:center;gap:6px}
+.seg{display:inline-flex;border-radius:24px;box-shadow:inset 0 0 0 1px var(--color-ui-outline-strong);padding:3px}
+.seg button{border:0;background:transparent;color:var(--color-ui-ink);font:700 12px var(--font-body);padding:7px 12px;border-radius:20px;cursor:pointer;transition:background .14s ease,color .14s ease}
+.seg button:not(.gearbtn):not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--color-main-blue) 18%,transparent)}
+.seg button[aria-pressed="true"]{background:var(--color-main-blue);color:#fff}
+#vidGrp .seg button[aria-pressed="true"]{background:var(--color-main-yellow);color:#000}
+#vidGrp .seg button:not(.gearbtn):not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--color-main-yellow) 30%,transparent)}
+#vidGrp .seg button:focus-visible{outline-color:var(--color-main-yellow)}
+.seg button:focus-visible{outline:2px solid var(--color-main-blue);outline-offset:2px}
 #tour{position:fixed;inset:0;z-index:9000;display:none}
 #tour.on{display:block}
 #tourHole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.62),0 0 0 2px var(--color-main-yellow);pointer-events:none;transition:all .25s ease}
@@ -239,7 +326,7 @@ html.is-small .app{display:none}
 #gateCard .unlockhint{margin-top:10px;color:var(--color-ui-caption);font:400 11px var(--font-mono)}
 #gateCard .info{color:var(--color-ui-caption);font:400 11px var(--font-mono)}
 body.recording #btnAbout{opacity:.4;pointer-events:none}
-body.recording .rail,body.recording .transport,body.recording #btnPng,body.recording #btnTheme,body.recording .edbar{opacity:.4;pointer-events:none}
+body.recording .rail,body.recording .transport,body.recording #saveGrp,body.recording #vidFmt,body.recording #btnExpSet,body.recording #btnTheme,body.recording .edbar{opacity:.4;pointer-events:none}
 body.recording #btnVideo{box-shadow:none}
 @media (max-width:820px){
   body{overflow:auto}
@@ -253,7 +340,7 @@ body.recording #btnVideo{box-shadow:none}
 <body>
 <div class="app">
   <aside class="rail">
-    <div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1c33df"/><circle cx="14" cy="14" r="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg><div class="ttl"><h1>Grid Animator</h1><span class="ver" title="Beta release">Beta v1.0.1</span></div></div><p>Turn a pile of images into a moving grid for posts and reels.</p><p class="by">by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p></div>
+    <div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#1c33df"/><circle cx="14" cy="14" r="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="14" cy="14" r="3" fill="#fff"/></svg><div class="ttl"><h1>Grid Animator</h1><span class="ver" title="Beta release">Beta v1.1.0</span></div><span class="brandbtns"><button class="btn rb" id="tourBtn" type="button" aria-label="Start quick tour" title="Start quick tour"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3-5a9 9 0 0 0 6-8a3 3 0 0 0-3-3a9 9 0 0 0-8 6a6 6 0 0 0-5 3"/><path d="M7 14a6 6 0 0 0-3 6a6 6 0 0 0 6-3"/><path d="M15 9h.01"/></svg></button><button class="btn accent rb guidebtn" id="btnGuide" type="button" aria-label="Guide and News" title="Guide and News"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 4v16"/><path d="M13 8h3"/></svg><i class="gdot" id="guideDot" aria-label="New updates" hidden></i></button></span></div><p>Turn a pile of images into a moving grid for posts and reels, by <a class="bylink" href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a></p></div>
     <details open>
       <summary>Images</summary>
       <div class="body">
@@ -273,13 +360,13 @@ body.recording #btnVideo{box-shadow:none}
   <main class="stage">
     <div class="stage-top">
             <div class="actions">
-        <button class="btn themebtn" id="tourBtn" type="button" aria-label="Replay the quick tour" title="Replay the quick tour">?</button>
-        <button class="btn" id="btnAbout" type="button" title="About this tool">About</button>
-        <span class="expbtns" id="expBtns"><button class="btn primary" id="btnPng" type="button">Save PNG</button>
-        <button class="btn accent" id="btnVideo" type="button">Record video</button></span>
-        <button class="btn themebtn" id="btnTheme" type="button" aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M9 3a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+        <span class="expbtns" id="expBtns"><span class="savegrp" id="saveGrp"><button class="btn primary" id="btnPng" type="button">Save image</button><span class="seg" id="imgFmt" role="group" aria-label="Image format"><button type="button" data-f="png" aria-pressed="true" title="Save as PNG (lossless)">PNG</button><button type="button" data-f="jpeg" aria-pressed="false" title="Save as JPEG (smaller file)">JPEG</button></span></span>
+        <span class="savegrp" id="vidGrp"><button class="btn accent" id="btnVideo" type="button">Record video</button><span class="seg" id="vidFmt" role="group" aria-label="Recording format"><button type="button" data-f="video" aria-pressed="true" title="Record a video file (MP4 or WebM)">Video</button><button type="button" data-f="gif" aria-pressed="false" title="Record an animated GIF (smaller size, 25 fps max)">GIF</button><span class="sepv" aria-hidden="true"></span><button class="gearbtn" id="btnExpSet" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="expPop" title="Recording settings for video and GIF" aria-label="Recording settings for video and GIF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span></span></span>
+        <span class="gen" id="genBtns"><button class="btn" id="btnAbout" type="button" title="About this tool">About</button>
+        <button class="btn themebtn" id="btnTheme" type="button" aria-label="Switch light or dark theme" title="Switch light or dark theme"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M9 3a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button></span>
       </div>
     </div>
+    <div class="exppop" id="expPop" role="dialog" aria-labelledby="expPopTitle" hidden></div>
     <div class="canvas-wrap" id="wrap"><div class="hud" id="meta" aria-label="Canvas, tiles and images"></div><canvas id="cv" width="1080" height="1350" aria-label="Grid preview"></canvas><div class="edbar" id="edBar" role="toolbar" aria-label="Bezier path tools" hidden><button type="button" class="edb" data-tool="select" data-tip="Select tool: move points and handles" aria-label="Select tool: move points and handles" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5l9 6.2-4 .9-2.2 3.9z" fill="currentColor" stroke-width="1.2"/></svg></button><button type="button" class="edb" data-tool="add" data-tip="Add point tool: click the curve" aria-label="Add point tool: click the curve" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14.5l1-3.4L10 4.6a1.5 1.5 0 0 1 2.1 0l.3.3a1.5 1.5 0 0 1 0 2.1L5.9 13.5z"/><path d="M14 11v5M11.5 13.5h5"/></svg></button><button type="button" class="edb" data-tool="delete" data-tip="Delete point tool: click a point" aria-label="Delete point tool: click a point" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 14.5l1-3.4L10 4.6a1.5 1.5 0 0 1 2.1 0l.3.3a1.5 1.5 0 0 1 0 2.1L5.9 13.5z"/><path d="M11.5 13.5h5"/></svg></button><button type="button" class="edb" data-act="smooth" data-tip="Smooth handles" aria-label="Smooth handles"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11c2-6 4-6 7 0s5 6 7 0"/><circle cx="2" cy="11" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="11" r="1.3" fill="currentColor" stroke="none"/></svg></button><span class="edsep"></span><button type="button" class="edb" data-act="shape-s" data-tip="Shape: S-curve" aria-label="Shape: S-curve"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2C3 4 3 8 9 9s6 5-4 7"/></svg></button><button type="button" class="edb" data-act="shape-loop" data-tip="Shape: closed loop" aria-label="Shape: closed loop"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9" cy="9" rx="5.5" ry="7"/></svg></button><button type="button" class="edb" data-act="shape-zig" data-tip="Shape: zigzag" aria-label="Shape: zigzag"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2l10 3.5L4 9l10 3.5L4 16"/></svg></button><button type="button" class="edb" data-act="shape-arc" data-tip="Shape: arc" aria-label="Shape: arc"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15C4 4 14 4 15.5 15"/></svg></button><span class="edsep"></span><button type="button" class="edb" data-act="close" data-tip="Close path (join end to start)" aria-label="Close path (join end to start)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h8a3 3 0 0 1 0 10H5a3 3 0 0 1 0-10z"/></svg></button><button type="button" class="edb" data-act="show" data-tip="Show / hide curve on preview" aria-label="Show / hide curve on preview"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 9S4.5 4 9 4s7.5 5 7.5 5-3 5-7.5 5S1.5 9 1.5 9z"/><circle cx="9" cy="9" r="2.2"/></svg></button></div><svg class="ed" id="pathEd" aria-label="Bezier path editor"></svg></div>
     <div class="transport">
       <div class="bar"><button class="btn" id="btnPlay" type="button" aria-label="Play or pause"></button>
@@ -290,10 +377,11 @@ body.recording #btnVideo{box-shadow:none}
   </main>
 </div>
 <div id="about" role="dialog" aria-modal="true" aria-label="About Grid Animator"><div id="aboutCard"><button id="aboutClose" type="button" aria-label="Close">✕</button>
-<div class="ver">Beta v1.0.1</div><h2>About Grid Animator</h2><p class="byline">Created by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p>
+<div class="ver">Beta v1.1.0</div><h2>About Grid Animator</h2><p class="byline">Created by <a href="https://reyesdelpech.com" target="_blank" rel="noopener">Javier Reyes</a></p>
 <h3>What it does</h3>
-<p>Turn a pile of images into a moving grid for posts and reels. Pick a layout, shape the tiles, add a reveal and some motion, then save a PNG or record a looping video.</p>
+<p>Turn a pile of images into a moving grid for posts and reels. Pick a layout, shape the tiles, add a reveal and some motion, then save an image (PNG or JPEG) or record a looping video or GIF.</p>
 <p>Everything runs in your browser. Your images are not uploaded anywhere.</p>
+<p class="ablinks"><a href="#guide" id="aboutGuide">Open the Guide</a> &nbsp;·&nbsp; <a href="#whats-new" id="aboutWhatsNew">What’s new</a></p>
 <h3>Who I am</h3>
 <p>I'm Javier Reyes, a Senior Motion Designer and Art Director (RGD) with 15+ years of experience, based in Edmonton, Alberta. I help tech and fintech teams explain complex ideas through 2D and 3D motion, motion toolkits and product visuals.</p>
 <p>I think in systems, and I build hyper-customized tools around how a specific person or team really works. It’s also my way of exploring a new frontier: every tool I build teaches me something new.</p>
@@ -301,6 +389,10 @@ body.recording #btnVideo{box-shadow:none}
 <div class="links"><a href="https://www.instagram.com/reyesdelpech/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/in/javierreyesdelpech/" target="_blank" rel="noopener">LinkedIn</a><a href="https://reyesdelpech.com" target="_blank" rel="noopener">Website</a></div>
 <div class="cta"><p>Need something like this, or something more specific for you?<br>Feel free to contact me.</p><div class="ctarow"><a class="mail" id="aboutMail" href="#">Email me</a><mark class="rule">Logic before beauty®</mark></div></div>
 </div></div>
+<div id="guide" role="dialog" aria-modal="true" aria-label="Guide and what's new">
+<div id="guideTop"><div class="gt-l"><span class="gt-name">Grid Animator</span><div class="gtabs" role="tablist"><button type="button" role="tab" data-gtab="guide" aria-selected="true">Guide</button><button type="button" role="tab" data-gtab="log" aria-selected="false">What’s new</button></div></div><button id="guideClose" type="button" aria-label="Close">✕</button></div>
+<div id="guideMain"><nav id="guideNav" aria-label="Guide sections"></nav><div id="guideBody" tabindex="0"></div><div id="guideLogWrap"><h2>What’s new</h2><p class="gsub">The main changes in each version, newest first.</p><div id="guideLog"></div></div></div>
+</div>
 <div id="gate" role="dialog" aria-modal="true" aria-label="Download your file"><div id="gateCard"><button id="gateClose" type="button" aria-label="Close">✕</button>
 <h2 id="gateTitle">Your file is ready</h2><p class="info" id="gateInfo"></p>
 <div class="fnote"><h4>The tip jar is a follow</h4><p>The tool is free, and a follow is how you say thanks. Honor system, I won’t check. Open Instagram, follow, close that tab and come back here: your download unlocks right after.</p><div class="links"><a id="igFollow" href="https://www.instagram.com/reyesdelpech/" target="_blank" rel="noopener">Follow on Instagram ↗</a><button class="already" id="igAlready" type="button" hidden>I followed, unlock my download</button></div></div>
@@ -338,7 +430,7 @@ const isFree=P=>FREE.includes(P.preset);
 
 const DEF={preset:'masonry',tilesAuto:true,tiles:20,cols:3,ratio:0,offset:50,pattern:'alt',variety:35,
   amp:40,freq:1.5,twist:137.5,size:100,follow:40,tilt:6,seed:7,
-  gap:14,margin:20,marginLink:false,radius:12,frame:0,frameColor:'#ffffff',polaroid:false,shadow:true,fit:'cover',
+  gap:14,margin:20,marginLink:false,radius:12,backColor:'#22252b',backOp:100,frame:0,frameColor:'#ffffff',polaroid:false,shadow:true,fit:'cover',
   format:'4:5',res:1080,bg:'#14161a',
   reveal:'slideUp',order:'cols',stagger:0.07,enter:0.7,outro:false,
   scroll:'up',loops:1,alt:'speed',flow:'fwd',camera:'none',camAmt:12,gridRot:0,persp:50,arc:120,ang:65,drift:true,motion:8,float:10,
@@ -672,7 +764,7 @@ function state3D(L,P,W,H,c,ph,flow,loops){
   let X,Z,th,alpha=1;
   if(key==='carousel'){
     const a=2*Math.PI*c.j/c.cnt+dir*2*Math.PI*ph*loops;
-    X=cam.R*Math.sin(a);Z=cam.Z0+cam.R-cam.R*Math.cos(a);th=a;alpha=0.45+0.55*(0.5+0.5*Math.cos(a));
+    X=cam.R*Math.sin(a);Z=cam.Z0+cam.R-cam.R*Math.cos(a);th=a;
   }else if(key==='wall'){
     const arc=cam.arc,pitch=arc/c.cnt;let a=(c.j+0.5)*pitch;
     if(flow)a=mod(a+dir*ph*loops*arc,arc);
@@ -703,9 +795,22 @@ function srcCrop(im,aw,ah,zoom,px,py){
 const P={...DEF,...PRESETS.find(p=>p.key===DEF.preset).d};
 const S={t:0,playing:true,loop:true};
 let imgs=[],dirty=true,L=null,N=0,W=1080,H=1350,U=1,tinfo=[],rank=[],stag=0,enterD=0,cycK=1;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv');let ctx=cv.getContext('2d');const mainCtx=ctx;
 ctx.imageSmoothingQuality='high';
+/* Anti-aliasing for rotated and 3D tiles: each one is painted opaque into a 2x scratch canvas, then
+   scaled down onto the frame. Canvas clip edges and thin slices are not smoothed on their own. */
+const AA_SS=2,AA_MAX=8192;
+let aaSS=AA_SS,aaSlow=false,aaMs=0; /* aaSS: supersampling now; drops to 1 only while playing live on a slow machine */
+let scr=null,sctx=null;
+function getScratch(w,h){
+  if(w>AA_MAX||h>AA_MAX)return null;
+  if(!scr){scr=document.createElement('canvas');scr.width=Math.max(w,256);scr.height=Math.max(h,256);sctx=scr.getContext('2d');sctx.imageSmoothingQuality='high'}
+  else if(scr.width<w||scr.height<h){scr.width=Math.min(AA_MAX,Math.max(scr.width,w));scr.height=Math.min(AA_MAX,Math.max(scr.height,h));sctx.imageSmoothingQuality='high'}
+  sctx.setTransform(1,0,0,1,0,0);sctx.globalAlpha=1;sctx.shadowColor='transparent';sctx.shadowBlur=0;sctx.shadowOffsetY=0;sctx.clearRect(0,0,w,h);
+  return sctx;
+}
 const $=id=>document.getElementById(id);
+let hudFps='30 fps';
 
 function makeSamples(){
   /* Sample cards in the Reyes Delpech palette: flat brand fills, one thin-line motif each, mono numbers. */
@@ -767,7 +872,7 @@ function ensureLayout(){
   stag=N>1?Math.max(0,Math.min(P.stagger,(D*0.45-enterD)/(N-1))):0;
   cycK=P.cycle?Math.max(1,Math.round(D/P.cycleEvery)):1;
   const M=imgs.length;
-  $('meta').innerHTML=`<span>Canvas</span><b>${W} × ${H}</b><span>Tiles</span><b>${N}</b><span>Images</span><b>${M}${M&&M<N&&!P.cycle?' (repeating)':''}</b>`;
+  $('meta').innerHTML=`<span>Canvas</span><b>${W} × ${H}</b><span>Frame rate</span><b>${hudFps}</b><span>Tiles</span><b>${N}</b><span>Images</span><b>${M}${M&&M<N&&!P.cycle?' (repeating)':''}</b>`;
 }
 function camera(ph){
   const a=P.camAmt/100,e=clamp(ph,0,1),sm=e*e*(3-2*e);
@@ -839,27 +944,49 @@ function drawTile(i,x,y,w,h,rot,alphaMul,t,ph){
     rt+=Math.sin(2*Math.PI*(ph+T.fp))*0.03;
   }
   const hw=w/2,hh=h/2;
+  const r=Math.min(P.radius*U,hw,hh),f=P.frame*U,extra=P.polaroid?f*2.2:0;
+  const ix=-hw+f,iy=-hh+f,iw=w-2*f,ih=h-2*f-extra;
+  const m=P.motion/100,e=0.5-0.5*Math.cos(2*Math.PI*(ph+T.dph));
+  const on=P.drift,zoom=on?1+m*e:1,px=on?Math.sin(2*Math.PI*(ph+T.dph))*T.dx:0,py=on?Math.cos(2*Math.PI*(ph+T.dph))*T.dy:0;
+  /* paints the tile centred on the current origin */
+  const body=(al,shadow)=>{
+    if(f>0||(free&&P.shadow)){
+      if(shadow&&free&&P.shadow){ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=26*U;ctx.shadowOffsetY=10*U}
+      ctx.globalAlpha=al;ctx.fillStyle=f>0?P.frameColor:'#000';
+      rr(ctx,-hw,-hh,w,h,r);ctx.fill();
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    }
+    if(iw>2&&ih>2){
+      ctx.save();
+      rr(ctx,ix,iy,iw,ih,Math.min(Math.max(0,r-f),iw/2,ih/2));ctx.clip();
+      if(wipe<1){ctx.beginPath();ctx.rect(ix,iy,iw*wipe,ih);ctx.clip()}
+      ctx.translate(ix+iw/2,iy+ih/2);
+      if(P.fit==='contain'){ctx.globalAlpha=al*0.18;ctx.fillStyle='#888';ctx.fillRect(-iw/2,-ih/2,iw,ih)}
+      for(const [k,a] of tileImages(i,t))drawImg(imgs[k],iw,ih,zoom,px,py,a,al);
+      ctx.restore();
+    }
+  };
+  const cx0=x+hw+tx+fx,cy0=y+hh+ty+fy;
+  if(Math.abs(rt)>1e-4){
+    /* rotated: paint upright at 2x in the scratch canvas, then draw it rotated with smooth edges */
+    const pad=3,tw=Math.ceil((w+2*pad)*aaSS),th=Math.ceil((h+2*pad)*aaSS),g=getScratch(tw,th);
+    if(g){
+      ctx=g;g.setTransform(aaSS,0,0,aaSS,(pad+hw)*aaSS,(pad+hh)*aaSS);
+      body(1,false);
+      ctx=mainCtx;
+      ctx.save();ctx.translate(cx0,cy0);ctx.rotate(rt);ctx.scale(sc*sx,sc);
+      if(free&&P.shadow){ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=26*U;ctx.shadowOffsetY=10*U}
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(scr,0,0,tw,th,-hw-pad,-hh-pad,tw/aaSS,th/aaSS);
+      ctx.restore();
+      return;
+    }
+  }
   ctx.save();
-  ctx.translate(x+hw+tx+fx,y+hh+ty+fy);
+  ctx.translate(cx0,cy0);
   if(rt)ctx.rotate(rt);
   ctx.scale(sc*sx,sc);
-  const r=Math.min(P.radius*U,hw,hh),f=P.frame*U,extra=P.polaroid?f*2.2:0;
-  if(f>0||(free&&P.shadow)){
-    if(free&&P.shadow){ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=26*U;ctx.shadowOffsetY=10*U}
-    ctx.globalAlpha=alpha;ctx.fillStyle=f>0?P.frameColor:'#000';
-    rr(ctx,-hw,-hh,w,h,r);ctx.fill();
-    ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-  }
-  const ix=-hw+f,iy=-hh+f,iw=w-2*f,ih=h-2*f-extra;
-  if(iw>2&&ih>2){
-    rr(ctx,ix,iy,iw,ih,Math.min(Math.max(0,r-f),iw/2,ih/2));ctx.clip();
-    if(wipe<1){ctx.beginPath();ctx.rect(ix,iy,iw*wipe,ih);ctx.clip()}
-    ctx.translate(ix+iw/2,iy+ih/2);
-    if(P.fit==='contain'){ctx.globalAlpha=alpha*0.18;ctx.fillStyle='#888';ctx.fillRect(-iw/2,-ih/2,iw,ih)}
-    const m=P.motion/100,e=0.5-0.5*Math.cos(2*Math.PI*(ph+T.dph));
-    const on=P.drift,zoom=on?1+m*e:1,px=on?Math.sin(2*Math.PI*(ph+T.dph))*T.dx:0,py=on?Math.cos(2*Math.PI*(ph+T.dph))*T.dy:0;
-    for(const [k,a] of tileImages(i,t))drawImg(imgs[k],iw,ih,zoom,px,py,a,alpha);
-  }
+  body(alpha,true);
   ctx.restore();
 }
 function drawTile3D(i,st,t,ph){
@@ -870,26 +997,69 @@ function drawTile3D(i,st,t,ph){
   const cx=W/2,cy=H/2,w=c.w*sc,h=c.h*sc,f=P.frame*U,extra=P.polaroid?f*2.2:0;
   const co=Math.cos(st.th),si=Math.sin(st.th),T=tinfo[i],m=P.motion/100,e=0.5-0.5*Math.cos(2*Math.PI*(ph+T.dph));
   const on=P.drift,zoom=on?1+m*e:1,px=on?Math.sin(2*Math.PI*(ph+T.dph))*T.dx:0,py=on?Math.cos(2*Math.PI*(ph+T.dph))*T.dy:0;
+  /* screen-space bounds of the tile, so we only clear and paint what it covers */
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(let q=0;q<=8;q++){
+    const l=-w/2+q*w/8,z=st.Z+l*si;if(z<F*0.12)continue;
+    const s=F/z,xx=cx+(st.X+l*co)*s,dh=h*s,yc=cy+st.Y*s;
+    if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yc-dh/2<y0)y0=yc-dh/2;if(yc+dh/2>y1)y1=yc+dh/2;
+  }
+  if(x1<x0||y1<y0)return;
+  const pad=3,bx=Math.floor(x0)-pad,by=Math.floor(y0)-pad,bw=Math.ceil(x1)+pad-bx,bh=Math.ceil(y1)+pad-by;
+  if(bx>W||by>H||bx+bw<0||by+bh<0)return;
+  const SS=Math.max(1,Math.min(aaSS,AA_MAX/Math.max(bw,bh)));
+  const g=getScratch(Math.ceil(bw*SS),Math.ceil(bh*SS));
   const strips=(lw,lh,yo,paint)=>{
-    const S=clamp(Math.round(lw*F/Math.max(st.Z,1)/5),10,56);
+    const S=aaSS>1?clamp(Math.round(lw*F/Math.max(st.Z,1)/2.5),12,120):clamp(Math.round(lw*F/Math.max(st.Z,1)/4),10,70);
     for(let k=0;k<S;k++){
       const l0=-lw/2+k*lw/S,l1=l0+lw/S,z0=st.Z+l0*si,z1=st.Z+l1*si;
       if(z0<F*0.12||z1<F*0.12)continue;
-      const s0=F/z0,s1=F/z1,x0=cx+(st.X+l0*co)*s0,x1=cx+(st.X+l1*co)*s1,sm=(s0+s1)/2,dh=lh*sm;
-      paint(k,S,Math.min(x0,x1),Math.abs(x1-x0)+0.8,cy+(st.Y+yo)*sm-dh/2,dh);
+      const s0=F/z0,s1=F/z1,xa=cx+(st.X+l0*co)*s0,xb=cx+(st.X+l1*co)*s1,sm=(s0+s1)/2,dh=lh*sm;
+      paint(k,S,Math.min(xa,xb),Math.abs(xb-xa)+0.8,cy+(st.Y+yo)*sm-dh/2,dh);
     }
   };
-  ctx.save();
-  if(f>0){ctx.globalAlpha=a;ctx.fillStyle=P.frameColor;strips(w,h,0,(k,S,x,dw,y,dh)=>ctx.fillRect(x,y,dw,dh))}
+  /* paint the whole tile opaque on the scratch canvas (2x), then composite it once with the tile alpha:
+     slice overlaps no longer double up when the tile is fading, and the slanted edges get smoothed */
+  const target=g?g:ctx,al0=g?1:a;
+  if(g){ctx=g;g.save();g.setTransform(SS,0,0,SS,-bx*SS,-by*SS)}
+  else ctx.save();
+  /* rounded corners: the outline is sampled in tile space and projected like the strips, so the corners follow the perspective */
+  const rad=Math.min(P.radius*U,w/2,h/2);
+  const outline=(lw,lh,yo,r)=>{
+    r=Math.max(0,Math.min(r,lw/2,lh/2));const pts=[],n=r>0.5?8:1;
+    const corners=[[lw/2-r,yo+lh/2-r,0],[-lw/2+r,yo+lh/2-r,1],[-lw/2+r,yo-lh/2+r,2],[lw/2-r,yo-lh/2+r,3]];
+    for(const [qx,qy,qi] of corners)for(let k=0;k<=n;k++){
+      const an=(qi+k/n)*Math.PI/2,l=qx+r*Math.cos(an),v=qy+r*Math.sin(an),z=st.Z+l*si;
+      if(z<F*0.12)return null;
+      const s=F/z;pts.push([cx+(st.X+l*co)*s,cy+(st.Y+v)*s]);
+    }
+    return pts;
+  };
+  const poly=(pts)=>{ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()};
+  const outer=outline(w,h,0,rad);
+  const clipTo=(pts)=>{if(pts&&rad>0.5){poly(pts);ctx.clip()}};
+  if(f>0){ctx.save();clipTo(outer);ctx.globalAlpha=al0;ctx.fillStyle=P.frameColor;strips(w,h,0,(k,S,x,dw,y,dh)=>ctx.fillRect(x,y,dw,dh));ctx.restore()}
   const iw=w-2*f,ih=h-2*f-extra;
   if(iw>2&&ih>2){
+    ctx.save();
+    clipTo(f>0?outline(iw,ih,f>0?-extra/2:0,Math.max(0,rad-f)):outer);
     for(const [k,al] of tileImages(i,t)){
       const im=imgs[k],cr=srcCrop(im,iw,ih,zoom,px,py);
-      ctx.globalAlpha=a*al;
+      ctx.globalAlpha=al0*al;
       strips(iw,ih,f>0?-extra/2:0,(q,S,x,dw,y,dh)=>ctx.drawImage(im.src,cr.sx+cr.sw*q/S,cr.sy,cr.sw/S,cr.sh,x,y,dw,dh));
     }
+    ctx.restore();
   }
-  ctx.restore();
+  /* back side: the camera sits behind the tile's plane (same test that mirrors the strips, so it flips exactly when the card is edge-on), so the picture is mirrored; the back colour is laid over it (100% = flat colour) */
+  if(co*st.Z-si*st.X<0&&P.backOp>0&&outer){
+    ctx.save();poly(outer);ctx.globalAlpha=al0*P.backOp/100;ctx.fillStyle=P.backColor;ctx.fill();ctx.restore();
+  }
+  if(g){
+    g.restore();
+    ctx=mainCtx;ctx.save();ctx.globalAlpha=a;
+    ctx.drawImage(scr,0,0,Math.ceil(bw*SS),Math.ceil(bh*SS),bx,by,Math.ceil(bw*SS)/SS,Math.ceil(bh*SS)/SS);
+    ctx.restore();
+  }else ctx.restore();
 }
 function render(t){
   ensureLayout();
@@ -1086,13 +1256,15 @@ const SECTIONS=[
  ]},
  {title:'Tile style',items:[
   {type:'range',key:'gap',label:'Gap',min:0,max:60,step:1,fmt:v=>v+' px',when:tiling},
-  {type:'range',key:'radius',label:'Corner radius',min:0,max:200,step:1,fmt:v=>v+' px',when:p=>!is3D(p)},
+  {type:'range',key:'radius',label:'Corner radius',min:0,max:200,step:1,fmt:v=>v+' px'},
   {type:'range',key:'frame',label:'Frame',min:0,max:40,step:1,fmt:v=>v+' px'},
   {type:'color',key:'frameColor',label:'Frame color',when:p=>p.frame>0},
   {type:'check',key:'polaroid',label:'Polaroid bottom edge',when:p=>p.frame>0},
+  {type:'color',key:'backColor',label:'Back side color',when:is('carousel')},
+  {type:'range',key:'backOp',label:'Back side color amount',min:0,max:100,step:1,fmt:v=>v+'%',when:is('carousel')},
   {type:'check',key:'shadow',label:'Drop shadow',when:isFree},
   {type:'select',key:'fit',label:'Image fit',options:[['cover','Fill tile'],['contain','Fit inside']],when:p=>!is3D(p)},
-  {type:'text',text:'3D layouts draw square-cornered tiles with no drop shadow. Frame, perspective and flow still apply.',when:is3D}
+  {type:'text',text:'3D layouts draw tiles with no drop shadow. Frame, perspective and flow still apply.',when:is3D}
  ]},
  {title:'Canvas',items:[
   {type:'select',key:'format',label:'Format',options:Object.keys(FORMATS).map(k=>[k,k])},
@@ -1122,8 +1294,8 @@ const SECTIONS=[
  ]},
  {title:'Timeline',items:[
   {type:'range',key:'duration',label:'Loop length',min:3,max:30,step:0.5,fmt:v=>v.toFixed(1)+' s'},
-  {type:'select',key:'fps',label:'Video frame rate',options:[[12,'12 fps'],[24,'24 fps'],[30,'30 fps'],[60,'60 fps']]},
-  {type:'text',text:'Reveal runs once at the start of each loop. Push, pull and pan run once per loop; Float and scroll loop seamlessly.'}
+  {type:'select',key:'fps',label:'Frame rate',options:[[10,'10 fps'],[12,'12 fps'],[15,'15 fps'],[20,'20 fps'],[24,'24 fps'],[30,'30 fps'],[60,'60 fps']]},
+  {type:'text',text:'10 and 12 fps work better with short loops\n(5 seconds).'}
  ]}
 ];
 const rows=[];
@@ -1132,6 +1304,7 @@ function setKey(key,val){
   if(key==='tilesAuto')syncTiles();
   if(P.marginLink&&(key==='gap'||key==='marginLink'))P.margin=P.gap;
   if(key==='duration'){S.t=Math.min(S.t,val)}
+  if(key==='fps'&&(+val===10||+val===12)){P.duration=5;S.t=Math.min(S.t,5)}
   dirty=true;refreshUI();
 }
 function setPreset(key){
@@ -1142,7 +1315,19 @@ function buildControls(){
   const host=$('controls');
   SECTIONS.forEach(sec=>{
     const body=el('div',{class:'body'});
-    host.append(el('details',{open:sec.open},el('summary',{text:sec.title}),body));
+    const det=el('details',{open:sec.open},el('summary',{text:sec.title}),body);
+    /* opening a section scrolls the sidebar so everything inside it is on screen (keeping its title visible) */
+    det.addEventListener('toggle',()=>{
+      if(!det.open)return;
+      const rail=document.querySelector('.rail');if(!rail)return;
+      const go=()=>{
+        const rr=rail.getBoundingClientRect(),dr=det.getBoundingClientRect();
+        const over=dr.bottom-rr.bottom+16,room=dr.top-rr.top-8;
+        if(over>0)rail.scrollBy({top:Math.min(over,Math.max(0,room)),behavior:'smooth'});
+      };
+      requestAnimationFrame(()=>requestAnimationFrame(go));
+    });
+    host.append(det);
     sec.items.forEach(it=>{
       let row,input,val,lab;
       const id='c-'+(it.key||Math.random().toString(36).slice(2,7));
@@ -1416,7 +1601,7 @@ $('btnPlay').addEventListener('click',()=>{if(!rec){S.playing=!S.playing;if(S.pl
 $('scrub').addEventListener('input',e=>{if(rec)return;S.playing=false;S.t=parseFloat(e.target.value)});
 $('loopChk').addEventListener('change',e=>{S.loop=e.target.checked});
 document.addEventListener('keydown',e=>{
-  if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();$('btnPlay').click()}
+  if(e.code==='Space'&&!document.body.classList.contains('guide-open')&&!/INPUT|SELECT|BUTTON|SUMMARY/.test(document.activeElement.tagName)){e.preventDefault();$('btnPlay').click()}
 });
 
 /* ---------- export ---------- */
@@ -1442,7 +1627,7 @@ function closeGate(){$('gate').classList.remove('on');if(gateOff){gateOff();gate
 function saveBlob(blob,name){
   if(igDone())return saveBlobRaw(blob,name);
   const g=$('gate'),dl=$('gateDl'),ext=(name.split('.').pop()||'').toLowerCase();
-  $('gateTitle').textContent=ext==='png'?'Your PNG is ready':'Your video is ready';
+  $('gateTitle').textContent=(ext==='png'||ext==='jpg')?'Your image is ready':ext==='gif'?'Your GIF is ready':'Your video is ready';
   $('gateInfo').textContent=`${name} · ${(blob.size/1e6).toFixed(1)} MB`;
   dl.disabled=true;dl.textContent='Download .'+ext;$('gateHint').textContent='Download unlocks after you visit Instagram.';$('igAlready').hidden=true;
   let opened=false;
@@ -1459,10 +1644,16 @@ $('gateClose').addEventListener('click',closeGate);
 $('gate').addEventListener('click',e=>{if(e.target===$('gate'))closeGate()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('gate').classList.contains('on'))closeGate()});
 /* file names: gridanimator-{layout}-{ratio}-{width}x{height}, e.g. gridanimator-masonry-4x5-1080x1350.mp4 */
-const fileBase=()=>`gridanimator-${P.preset}-${String(P.format).replace(':','x')}-${W}x${H}`;
+const fileBase=(w=W,h=H)=>`gridanimator-${P.preset}-${String(P.format).replace(':','x')}-${w}x${h}`;
+let imgFmt='png';
+try{if(localStorage.getItem('gridAnimatorImgFmt')==='jpeg')imgFmt='jpeg'}catch(e){}
+const syncImgFmt=()=>{document.querySelectorAll('#imgFmt button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===imgFmt)))};
+document.querySelectorAll('#imgFmt button').forEach(b=>b.addEventListener('click',()=>{imgFmt=b.dataset.f;try{localStorage.setItem('gridAnimatorImgFmt',imgFmt)}catch(e){}syncImgFmt()}));
+syncImgFmt();
 $('btnPng').addEventListener('click',()=>{
-  render(S.t);
-  cv.toBlob(b=>b?saveBlob(b,`${fileBase()}.png`):toast('Could not render PNG'),'image/png');
+  aaSS=AA_SS;render(S.t);
+  const jpg=imgFmt==='jpeg';
+  cv.toBlob(b=>b?saveBlob(b,`${fileBase()}.${jpg?'jpg':'png'}`):toast('Could not render the image'),jpg?'image/jpeg':'image/png',jpg?0.95:undefined);
 });
 let rec=null;
 function pickMime(){
@@ -1571,19 +1762,248 @@ function chimeNotes(ctx,dest,t0){
 }
 function playDone(){try{unlockAudio();if(audioCtx)chimeNotes(audioCtx,audioCtx.destination,audioCtx.currentTime+0.03)}catch(e){}}
 window.gaChime=chimeNotes;
+
+/* ---------- export settings (video + GIF), saved in the browser ---------- */
+const EXP_DEF={video:{size:100,q:'high'},gif:{size:50,colors:256,dither:false,loop:true}};
+const EXP=JSON.parse(JSON.stringify(EXP_DEF));EXP.blur=false;
+try{const o=JSON.parse(localStorage.getItem('gridAnimatorExport')||'null');if(o){Object.assign(EXP.video,o.video||{});Object.assign(EXP.gif,o.gif||{});if(typeof o.blur==='boolean')EXP.blur=o.blur}}catch(e){}
+const saveExp=()=>{try{localStorage.setItem('gridAnimatorExport',JSON.stringify(EXP))}catch(e){}};
+
+/* optional motion blur: at 15 fps or less each exported frame blends several moments of its own shutter window */
+const gifFps=()=>Math.min(P.fps,50);
+/* container frame rate and how many times each picture is held (posterize time) */
+const vidTiming=fps=>fps===10?{cfps:30,hold:3}:fps===12?{cfps:24,hold:2}:fps===15?{cfps:30,hold:2}:{cfps:fps,hold:1};
+const blendOn=fps=>EXP.blur&&fps<=15;
+let accCv=null;
+function renderExport(t,fps){
+  if(!blendOn(fps)){render(t);return}
+  const k=fps<=12?12:8,sh=0.6/fps;
+  if(!accCv||accCv.width!==W||accCv.height!==H){accCv=document.createElement('canvas');accCv.width=W;accCv.height=H}
+  const a=accCv.getContext('2d');a.setTransform(1,0,0,1,0,0);
+  for(let j=0;j<k;j++){
+    render(Math.max(0,t+sh*((j+0.5)/k-0.5)));
+    a.globalAlpha=j===0?1:1/(j+1);a.drawImage(cv,0,0);
+  }
+  mainCtx.setTransform(1,0,0,1,0,0);mainCtx.globalAlpha=1;mainCtx.clearRect(0,0,W,H);mainCtx.drawImage(accCv,0,0);
+}
+const ev2=n=>Math.max(2,Math.round(n/2)*2);
+const VQ={good:0.12,high:0.25,max:0.45};
+const outSize=(pct)=>[ev2(W*pct/100),ev2(H*pct/100)];
+
+/* ---------- GIF export (own encoder: median-cut palette per frame + optional dithering + LZW), frame-exact like the video export ---------- */
+function gifQuantize(px,n,idx,gw,maxC,dither){
+  /* 15-bit histogram with true colour sums, median cut into maxC boxes, index per pixel */
+  const cnt=new Uint32Array(32768),sr=new Uint32Array(32768),sg=new Uint32Array(32768),sb=new Uint32Array(32768);
+  for(let i=0,j=0;i<n;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2],k=(r>>3)<<10|(g>>3)<<5|(b>>3);cnt[k]++;sr[k]+=r;sg[k]+=g;sb[k]+=b}
+  const bins=[];for(let k=0;k<32768;k++)if(cnt[k])bins.push(k);
+  const chan=(k,c)=>c===0?k>>10:c===1?k>>5&31:k&31;
+  let boxes=[bins];
+  while(boxes.length<maxC){
+    let bi=-1,bs=0,bc=0;
+    for(let q=0;q<boxes.length;q++){
+      const b=boxes[q];if(b.length<2)continue;
+      for(let c=0;c<3;c++){let lo=31,hi=0;for(const k of b){const v=chan(k,c);if(v<lo)lo=v;if(v>hi)hi=v}
+        let w=0;for(const k of b)w+=cnt[k];const sc=(hi-lo)*Math.sqrt(w);if(sc>bs){bs=sc;bi=q;bc=c}}
+    }
+    if(bi<0)break;
+    const b=boxes[bi];b.sort((x,y)=>chan(x,bc)-chan(y,bc));
+    let tot=0;for(const k of b)tot+=cnt[k];
+    let acc=0,cut=1;for(let t=0;t<b.length-1;t++){acc+=cnt[b[t]];cut=t+1;if(acc>=tot/2)break}
+    boxes.splice(bi,1,b.slice(0,cut),b.slice(cut));
+  }
+  const pal=new Uint8Array(maxC*3),map=new Uint8Array(32768);
+  boxes.forEach((b,q)=>{
+    let w=0,r=0,g=0,bl=0;for(const k of b){w+=cnt[k];r+=sr[k];g+=sg[k];bl+=sb[k];map[k]=q}
+    pal[q*3]=Math.round(r/w);pal[q*3+1]=Math.round(g/w);pal[q*3+2]=Math.round(bl/w);
+  });
+  if(!dither){
+    for(let i=0,j=0;i<n;i++,j+=4)idx[i]=map[(px[j]>>3)<<10|(px[j+1]>>3)<<5|(px[j+2]>>3)];
+    return pal;
+  }
+  /* Floyd-Steinberg: nearest palette colour for each 15-bit bin, found once and cached */
+  const nb=boxes.length,near=new Int16Array(32768).fill(-1);
+  const nearest=(r,g,b)=>{
+    const k=(r>>3)<<10|(g>>3)<<5|(b>>3);let q=near[k];if(q>=0)return q;
+    let best=1e9;q=0;for(let c=0;c<nb;c++){const dr=pal[c*3]-r,dg=pal[c*3+1]-g,db=pal[c*3+2]-b,d=dr*dr+dg*dg+db*db;if(d<best){best=d;q=c}}
+    return near[k]=q;
+  };
+  const h=n/gw;let e0=new Float32Array((gw+2)*3),e1=new Float32Array((gw+2)*3);
+  for(let y=0;y<h;y++){
+    e1.fill(0);
+    for(let x=0;x<gw;x++){
+      const j=(y*gw+x)*4,o=(x+1)*3;
+      const r=Math.max(0,Math.min(255,px[j]+e0[o])),g=Math.max(0,Math.min(255,px[j+1]+e0[o+1])),b=Math.max(0,Math.min(255,px[j+2]+e0[o+2]));
+      const q=nearest(r|0,g|0,b|0);idx[y*gw+x]=q;
+      const er=r-pal[q*3],eg=g-pal[q*3+1],eb=b-pal[q*3+2];
+      e0[o+3]+=er*7/16;e0[o+4]+=eg*7/16;e0[o+5]+=eb*7/16;
+      e1[o-3]+=er*3/16;e1[o-2]+=eg*3/16;e1[o-1]+=eb*3/16;
+      e1[o]+=er*5/16;e1[o+1]+=eg*5/16;e1[o+2]+=eb*5/16;
+      e1[o+3]+=er/16;e1[o+4]+=eg/16;e1[o+5]+=eb/16;
+    }
+    const t=e0;e0=e1;e1=t;
+  }
+  return pal;
+}
+const GIF_KEYS=new Int32Array(16384),GIF_VALS=new Int16Array(16384);
+function gifLZW(idx,bits){
+  const mc=Math.max(2,bits),CLR=1<<mc,EOI=CLR+1,FIRST=CLR+2;
+  const out=[];let blk=new Uint8Array(255),bl=0,acc=0,nb=0,size=mc+1,next=FIRST;
+  const put=b=>{blk[bl++]=b;if(bl===255){out.push(blk);blk=new Uint8Array(255);bl=0}};
+  const emit=c=>{acc|=c<<nb;nb+=size;while(nb>=8){put(acc&255);acc>>>=8;nb-=8}};
+  GIF_KEYS.fill(-1);
+  emit(CLR);
+  let pre=idx[0];
+  for(let i=1;i<idx.length;i++){
+    const c=idx[i],key=(pre<<8)|c;let h=((pre<<4)^c^(pre>>3))&16383;
+    while(GIF_KEYS[h]!==-1&&GIF_KEYS[h]!==key)h=(h+1)&16383;
+    if(GIF_KEYS[h]===key){pre=GIF_VALS[h];continue}
+    emit(pre);
+    GIF_KEYS[h]=key;GIF_VALS[h]=next++;
+    if(next>(1<<size)&&size<12)size++;
+    if(next===4096){emit(CLR);GIF_KEYS.fill(-1);next=FIRST;size=mc+1}
+    pre=c;
+  }
+  emit(pre);emit(EOI);
+  if(nb>0)put(acc&255);
+  if(bl)out.push(blk.slice(0,bl));
+  const res=[new Uint8Array([mc])];
+  for(const b of out){res.push(new Uint8Array([b.length]),b)}
+  res.push(new Uint8Array([0]));
+  return cat(res);
+}
+const gifBits=c=>c>=256?8:c>=128?7:c>=64?6:5;
+const gifFrameBytes=(g,sc,gw,gh,idx,cfg)=>{
+  g.clearRect(0,0,gw,gh);g.drawImage(cv,0,0,gw,gh);
+  const bits=gifBits(cfg.colors),pal=gifQuantize(g.getImageData(0,0,gw,gh).data,gw*gh,idx,gw,1<<bits>cfg.colors?cfg.colors:1<<bits,cfg.dither);
+  const full=new Uint8Array((1<<bits)*3);full.set(pal.subarray(0,full.length));
+  return {bits,pal:full,data:gifLZW(idx,bits)};
+};
+async function startGif(){
+  ensureLayout();
+  const cfg=EXP.gif,fps=gifFps(),D=P.duration,N=Math.max(1,Math.round(D*fps));
+  const [gw,gh]=outSize(cfg.size);
+  const r={offline:true,cancelled:false};rec=r;lockUI(true);setVideoBtn(0);
+  aaSS=AA_SS;const prevT=S.t,prevPlay=S.playing;S.playing=false;
+  try{
+    const sc=document.createElement('canvas');sc.width=gw;sc.height=gh;
+    const g=sc.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    const idx=new Uint8Array(gw*gh),parts=[],te=new TextEncoder();
+    parts.push(te.encode('GIF89a'),new Uint8Array([gw&255,gw>>8,gh&255,gh>>8,0,0,0]));
+    if(cfg.loop)parts.push(new Uint8Array([0x21,0xFF,0x0B,...te.encode('NETSCAPE2.0'),3,1,0,0,0]));
+    toast('Rendering GIF frame by frame ('+gw+'×'+gh+', '+fps+' fps).');
+    for(let i=0;i<N;i++){
+      if(r.cancelled)break;
+      const c0=Math.round(i*100/fps),cs=Math.max(2,Math.round((i+1)*100/fps)-c0);
+      S.t=c0/100;renderExport(S.t,fps);
+      const f=gifFrameBytes(g,sc,gw,gh,idx,cfg);
+      parts.push(new Uint8Array([0x21,0xF9,4,0x04,cs&255,cs>>8,0,0]));
+      parts.push(new Uint8Array([0x2C,0,0,0,0,gw&255,gw>>8,gh&255,gh>>8,0x80|(f.bits-1)]),f.pal,f.data);
+      setVideoBtn(Math.round((i+1)/N*100));
+      await yieldNow();
+    }
+    if(r.cancelled){toast('Recording cancelled');return}
+    parts.push(new Uint8Array([0x3B]));
+    const blob=new Blob(parts,{type:'image/gif'});
+    rec=null;setVideoBtn();playDone();
+    await saveBlob(blob,`${fileBase(gw,gh)}.gif`);
+  }catch(e){
+    toast('Could not render the GIF: '+((e&&e.message)||'unknown error'));
+  }finally{
+    rec=null;setVideoBtn();S.t=prevT;S.playing=prevPlay;lastTs=performance.now();render(S.t);
+  }
+}
+
+/* ---------- recording settings popover: shows the Video or the GIF settings, whichever is selected ---------- */
+
+let estT=null;
+function segHTML(id,opts,cur){return `<span class="seg" data-k="${id}" role="group">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${l}</button>`).join('')}</span>`}
+function mb(n){return n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1e3))+' KB'}
+function buildExpPop(){
+  const pop=$('expPop'),gif=vidFmt==='gif',c=EXP[gif?'gif':'video'];
+  const sizeRow=`<div class="xrow"><span>Size</span>${segHTML('size',[[100,'100%'],[75,'75%'],[50,'50%'],[25,'25%']],c.size)}</div>`;
+  let h=`<h3 id="expPopTitle">Recording settings <span class="chip">${gif?'GIF':'VIDEO'}</span></h3><p class="sub">${gif?'Used when you press Record GIF.':'Used when you press Record video.'} They do not change the canvas.</p>`;
+  if(gif){
+    h+=sizeRow+`<div class="xrow"><span>Colors</span>${segHTML('colors',[[256,'256'],[128,'128'],[64,'64'],[32,'32']],c.colors)}</div>`
+     +`<div class="xrow"><span>Dithering</span>${segHTML('dither',[['false','Off'],['true','On']],String(c.dither))}</div>`
+     +`<div class="xrow"><span>Loop</span>${segHTML('loop',[['true','Forever'],['false','Play once']],String(c.loop))}</div>`;
+  }else{
+    h+=sizeRow+`<div class="xrow"><span>Quality</span>${segHTML('q',[['good','Good'],['high','High'],['max','Max']],c.q)}</div>`;
+  }
+  h+=`<div class="xrow"><span>Motion blur</span>${segHTML('blur',[['false','Off'],['true','On']],String(EXP.blur))}</div>`;
+  h+=`<p class="est" id="expEst">…</p><p class="note">${gif?'Motion blur blends each frame with the moments around it, only at 15 fps or less (rendering takes longer). GIF frame times are in hundredths of a second. Lower size, fewer colors and a lower frame rate make a smaller file.':'Low frame rates are posterized: 12 fps is saved as 24 fps with each picture held twice (10 and 15 fps are saved at 30), so players and platforms show it evenly. The frame rate itself is set in the Timeline section. Motion blur blends each frame with the moments around it, only at 15 fps or less (rendering takes longer). MP4 where the browser can, otherwise WebM.'}</p>`;
+  pop.innerHTML=h;
+  pop.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const k=sg.dataset.k,v=b.dataset.v;
+    if(k==='size')c.size=+v;else if(k==='colors')c.colors=+v;else if(k==='dither')c.dither=v==='true';
+    else if(k==='loop')c.loop=v==='true';else if(k==='blur')EXP.blur=v==='true';else if(k==='q')c.q=v
+    sg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    syncHudFps();saveExp();estimate();
+  })));
+  estimate();
+}
+function estimate(){
+  clearTimeout(estT);const el=$('expEst');if(!el)return;
+  const gif=vidFmt==='gif',c=EXP[gif?'gif':'video'],[ow,oh]=outSize(c.size);
+  if(!gif){
+    const fps=P.fps,N=Math.max(1,Math.round(P.duration*fps)),br=Math.min(80e6,ow*oh*fps*(VQ[c.q]||0.25));
+    const hold=vidTiming(fps).hold;el.textContent=`${ow}×${oh} · ${N*hold} frames${hold>1?' ('+fps+' pictures, each held '+hold+'×)':''} · roughly ${mb(br*P.duration/8)}`;return;
+  }
+  const N=Math.max(1,Math.round(P.duration*gifFps()));
+  el.textContent=`${ow}×${oh} · ${N} frames · estimating size…`;
+  estT=setTimeout(()=>{
+    try{
+      const sc=document.createElement('canvas');sc.width=ow;sc.height=oh;
+      const g=sc.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+      const f=gifFrameBytes(g,sc,ow,oh,new Uint8Array(ow*oh),c);
+      if(!$('expEst'))return;
+      el.textContent=`${ow}×${oh} · ${N} frames · about ${mb((f.data.length+f.pal.length+30)*N)}`;
+    }catch(e){el.textContent=`${ow}×${oh} · ${N} frames`}
+  },220);
+}
+function setGearLabel(){
+  const t='Recording settings for video and GIF',b=$('btnExpSet');
+  if(b){b.title=t;b.setAttribute('aria-label',t)}
+}
+function openExpPop(on){
+  const pop=$('expPop'),b=$('btnExpSet');
+  if(on&&rec)return;
+  if(on)buildExpPop();
+  pop.hidden=!on;b.setAttribute('aria-expanded',String(on));
+  if(on)placeExpPop();
+}
+/* the popover hangs under the gear: slide it sideways so its arrow points at the gear, and keep it inside the stage */
+function placeExpPop(){
+  const pop=$('expPop'),b=$('btnExpSet'),op=pop.offsetParent||pop.parentElement;if(!op)return;
+  const tr=op.getBoundingClientRect(),br=b.getBoundingClientRect(),pw=pop.offsetWidth||360;
+  const cx=br.left+br.width/2-tr.left;
+  const left=Math.max(12,Math.min(cx-pw*0.5,tr.width-pw-12));
+  pop.style.left=left+'px';pop.style.right='auto';pop.style.top=(br.bottom-tr.top+14)+'px';
+  pop.style.setProperty('--arrow',Math.max(18,Math.min(pw-32,cx-left-7))+'px');
+}
+$('btnExpSet').addEventListener('click',e=>{e.stopPropagation();openExpPop($('expPop').hidden)});
+document.addEventListener('click',e=>{const pop=$('expPop');if(!pop.hidden&&!pop.contains(e.target)&&!$('vidFmt').contains(e.target)&&!$('btnExpSet').contains(e.target))openExpPop(false)});
+addEventListener('resize',()=>{if(!$('expPop').hidden)placeExpPop()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('expPop').hidden){openExpPop(false);$('btnExpSet').focus()}});
+let vidFmt='video';
+try{if(localStorage.getItem('gridAnimatorVidFmt')==='gif')vidFmt='gif'}catch(e){}
+const syncHudFps=()=>{const t=(vidFmt==='gif'?gifFps():P.fps)+' fps';if(t!==hudFps){hudFps=t;dirty=true}};
+const syncVidFmt=()=>{syncHudFps();document.querySelectorAll('#vidFmt button[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===vidFmt)));setGearLabel();if(!$('expPop').hidden)buildExpPop();if(typeof setVideoBtn==='function'&&!rec)setVideoBtn()};
+document.querySelectorAll('#vidFmt button[data-f]').forEach(b=>b.addEventListener('click',()=>{vidFmt=b.dataset.f;try{localStorage.setItem('gridAnimatorVidFmt',vidFmt)}catch(e){}syncVidFmt()}));
 async function startRecording(){
   if(rec){rec.cancelled=true;if(rec.mr)try{rec.mr.stop()}catch(e){}return}
   unlockAudio();
+  if(vidFmt==='gif')return startGif();
   if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined')return startRecordingLive();
   ensureLayout();
-  const fps=P.fps,D=P.duration,N=Math.max(1,Math.round(D*fps)),bitrate=Math.min(80e6,Math.round(W*H*fps*0.25));
+  const fps=P.fps,{cfps,hold}=vidTiming(fps),D=P.duration,N=Math.max(1,Math.round(D*fps)),[vw,vh]=outSize(EXP.video.size),bitrate=Math.min(80e6,Math.round(vw*vh*fps*(VQ[EXP.video.q]||0.25)));
   const r={offline:true,cancelled:false};rec=r;lockUI(true);setVideoBtn(0);
+  aaSS=AA_SS;
   const prevT=S.t,prevPlay=S.playing;S.playing=false;
   let enc=null;
   try{
-    const pick=await pickEncoder(W,H,fps,bitrate);
+    const pick=await pickEncoder(vw,vh,cfps,bitrate);
     if(!pick){rec=null;S.playing=prevPlay;setVideoBtn();return startRecordingLive()}
-    const chunks=[];let desc=null,err=null;
+    const chunks=[];let desc=null,err=null,vsc=null,vg=null;
     enc=new VideoEncoder({
       output:(c,meta)=>{
         const d=meta&&meta.decoderConfig&&meta.decoderConfig.description;
@@ -1594,16 +2014,22 @@ async function startRecording(){
     });
     enc.configure(pick.cfg);
     toast('Rendering video frame by frame. It stays exact even if the preview feels slow.');
-    const gop=Math.max(1,Math.round(fps*2));
+    const gop=Math.max(1,Math.round(cfps*2));
     for(let i=0;i<N;i++){
       if(r.cancelled)break;
       if(err)throw err;
       while(enc.encodeQueueSize>8){await yieldNow();if(err)throw err}
-      S.t=i/fps;render(S.t);
-      const init={timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)};
-      if(pick.ew!==W||pick.eh!==H)init.visibleRect={x:0,y:0,width:pick.ew,height:pick.eh};
-      const vf=new VideoFrame(cv,init);
-      enc.encode(vf,{keyFrame:i%gop===0});vf.close();
+      S.t=i/fps;renderExport(S.t,fps);
+      if(vw!==W||vh!==H){if(!vsc){vsc=document.createElement('canvas');vsc.width=vw;vsc.height=vh;vg=vsc.getContext('2d');vg.imageSmoothingQuality='high'}vg.drawImage(cv,0,0,vw,vh)}
+      const src=(vw!==W||vh!==H)?vsc:cv;
+      /* posterize time: one rendered picture is held for 'hold' output frames (12 fps is saved as 24 fps, each picture twice) */
+      for(let h=0;h<hold;h++){
+        const j=i*hold+h,init={timestamp:Math.round(j*1e6/cfps),duration:Math.round(1e6/cfps)};
+        if(pick.ew!==vw||pick.eh!==vh)init.visibleRect={x:0,y:0,width:pick.ew,height:pick.eh};
+        while(enc.encodeQueueSize>8){await yieldNow();if(err)throw err}
+        const vf=new VideoFrame(src,init);
+        enc.encode(vf,{keyFrame:j%gop===0});vf.close();
+      }
       setVideoBtn(Math.round((i+1)/N*100));
       if(i%3===2)await yieldNow();
     }
@@ -1611,9 +2037,9 @@ async function startRecording(){
     try{enc.close()}catch(e){}enc=null;
     if(r.cancelled){toast('Recording cancelled');return}
     if(!chunks.length)throw new Error('no frames were encoded');
-    const blob=pick.kind==='mp4'?muxMP4(chunks,desc,pick.ew,pick.eh,fps):muxWebM(chunks,pick.id,pick.ew,pick.eh,fps);
+    const blob=pick.kind==='mp4'?muxMP4(chunks,desc,pick.ew,pick.eh,cfps):muxWebM(chunks,pick.id,pick.ew,pick.eh,cfps);
     rec=null;setVideoBtn();playDone();
-    await saveBlob(blob,`${fileBase()}.${pick.kind}`);
+    await saveBlob(blob,`${fileBase(pick.ew,pick.eh)}.${pick.kind}`);
   }catch(e){
     toast('Could not render the video: '+((e&&e.message)||'unknown error'));
   }finally{
@@ -1622,14 +2048,15 @@ async function startRecording(){
   }
 }
 function lockUI(on){
+  if(on&&$('expPop')&&!$('expPop').hidden){$('expPop').hidden=true;$('btnExpSet').setAttribute('aria-expanded','false')}
   document.body.classList.toggle('recording',on);
-  ['.rail','.transport','#btnPng','#btnAbout','#tourBtn','#btnTheme','#edBar','#pathEd'].forEach(q=>{const n=document.querySelector(q);if(n){if(on)n.setAttribute('inert','');else n.removeAttribute('inert')}});
+  ['.rail','.transport','#saveGrp','#vidFmt','#btnExpSet','#btnAbout','#tourBtn','#btnTheme','#edBar','#pathEd'].forEach(q=>{const n=document.querySelector(q);if(n){if(on)n.setAttribute('inert','');else n.removeAttribute('inert')}});
   if(on&&document.activeElement&&document.activeElement!==$('btnVideo'))document.activeElement.blur();
 }
 function setVideoBtn(pct){
   lockUI(!!rec);
   const b=$('btnVideo');
-  b.textContent=rec?`Cancel (${pct||0}%)`:'Record video';
+  b.textContent=rec?`Cancel (${pct||0}%)`:(vidFmt==='gif'?'Record GIF':'Record video');
   b.classList.toggle('accent',!rec);b.classList.toggle('primary',false);
 }
 $('btnVideo').addEventListener('click',startRecording);
@@ -1639,6 +2066,7 @@ $('btnTheme').addEventListener('click',()=>{const r=document.documentElement,dar
 let lastTs=performance.now();
 const qt=t=>Math.floor(t*P.fps+1e-6)/P.fps;
 function frame(now){
+  syncHudFps();
   const dt=Math.min(0.1,(now-lastTs)/1000);lastTs=now;
   const D=P.duration;
   if(rec&&rec.offline){updateTransport();requestAnimationFrame(frame);return}
@@ -1652,7 +2080,12 @@ function frame(now){
     S.t+=dt;
     if(S.t>=D){if(S.loop)S.t%=D;else{S.t=D;S.playing=false}}
   }
-  if(!(rec&&rec.stopping))render(qt(S.t));
+  if(!(rec&&rec.stopping)){
+    const live=rec?!rec.offline:S.playing;
+    aaSS=live&&aaSlow?1:AA_SS;
+    const t0=performance.now();render(qt(S.t));
+    if(live){aaMs=aaMs*0.9+(performance.now()-t0)*0.1;if(aaSS===AA_SS&&aaMs>38)aaSlow=true}
+  }
   updateTransport();
   requestAnimationFrame(frame);
 }
@@ -1677,7 +2110,7 @@ new MutationObserver(()=>setTimeout(paintIcons,50)).observe(document.documentEle
 
 /* ---------- init ---------- */
 imgs=makeSamples();
-syncTiles();buildControls();renderThumbs();refreshUI();setVideoBtn();
+syncTiles();buildControls();renderThumbs();refreshUI();syncVidFmt();
 S.t=Math.min(P.duration*0.45,3);
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)S.playing=false;
 requestAnimationFrame(frame);
@@ -1702,7 +2135,7 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("700 24p
     {el:'.presets',t:'Pick a layout',x:'Choose how the tiles are arranged: grids, waves, paths, rings, 3D walls and more.'},
     {el:'#controls',t:'Edit the settings',x:'Tune the tiles, margins, gap and corner radius, then add a reveal and motion. Every change shows up on the preview right away.'},
     {el:'.transport .bar',t:'Preview the motion',x:'Press play to watch the loop, or drag the timeline to check any moment before you export.'},
-    {el:'#expBtns',t:'Save a PNG or record a video',x:'Save PNG exports the current frame. Record video captures one full loop as a video file you can post.'}
+    {el:'#expBtns',t:'Save an image or record a video',x:'Save image exports the current frame as a PNG or JPEG: pick the format next to the button. Record video captures one full loop as a video file you can post. Switch it to GIF for an animated GIF. The Guide at the top of the sidebar explains every setting.'}
   ];
   const root=$('tour'),hole=$('tourHole'),card=$('tourCard'),arrow=card.querySelector('.arrow');
   let i=0;
@@ -1786,6 +2219,231 @@ if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load("700 24p
   addEventListener('orientationchange',settle);addEventListener('load',settle);
   if(window.visualViewport)visualViewport.addEventListener('resize',settle);
   if(vw()<700)check();else settle();
+})();
+
+/* ---------- Guide + What's new (full-screen reader) ---------- */
+const APP_VERSION='Beta v1.1.0';
+const CHANGELOG=[
+ {v:'Beta v1.1.0',date:'December 2026',items:[
+  'New Guide and What’s new window.',
+  'Record GIF, with its own settings: size, colors, dithering and loop.',
+  'Recording settings (the gear): size, quality and motion blur for video and GIF.',
+  'Frame rate moved to the Timeline, 10 to 60 fps. Low frame rates are posterized so they play evenly.',
+  'Save image as PNG or JPEG.',
+  'Carousel: rounded corners and a back side color.',
+  'Smoother, cleaner edges on 3D and rotated tiles.',
+  'Frame rate shown in the info box. Top bar split in two.',
+  'Brighter hover states on the main buttons.'
+ ]},
+ {v:'Beta v1.0.1',date:'November 30, 2026',items:[
+  'Video export now renders frame by frame, so it stays exact even when the preview is slow.',
+  'A soft chime when a render is done.',
+  'Double-click the handle of a slider that goes below and above zero to reset it.',
+  'Click a number to type a value.',
+  'File names now include the layout, aspect ratio and size.',
+  'A friendlier notice on small screens.',
+  'Preview image when the link is shared.'
+ ]},
+ {v:'Beta v1.0.0',date:'November 25, 2026',items:[
+  'Twelve layouts, from grids to 3D carousels.',
+  'Reveal and motion controls, with camera moves.',
+  'PNG and video export.'
+ ]}
+];
+const GUIDE=[
+ {id:'quick-start',t:'Quick start',h:`
+  <p>Grid Animator turns a pile of images into a moving grid for posts and reels. Everything runs in your browser. Your images are not uploaded anywhere.</p>
+  <ol>
+   <li><b>Add images.</b> Drop them on the page, paste them, or use Add images. Sample images show until you add your own.</li>
+   <li><b>Pick a layout</b> from the layout buttons in the sidebar.</li>
+   <li><b>Shape the tiles</b> in Tile style and choose the canvas format in Canvas.</li>
+   <li><b>Add a reveal and some motion.</b></li>
+   <li><b>Press play</b> under the preview. Drag the timeline to check any moment.</li>
+   <li><b>Save an image or record a video or GIF</b> with the buttons in the top left.</li>
+  </ol>
+  <p class="tip">The ? button in the top right replays the quick tour.</p>`},
+ {id:'images',t:'Images',h:`
+  <p>Add images by dropping them anywhere on the page, pasting them, or using the Add images button.</p>
+  <ul>
+   <li><b>Reorder:</b> drag a thumbnail onto another one.</li>
+   <li><b>Remove:</b> hover a thumbnail and click the &times;.</li>
+   <li><b>Shuffle order</b> mixes them up. <b>Clear all</b> removes everything.</li>
+  </ul>
+  <p>If there are fewer images than tiles, the images repeat. Leave <b>Tile count follows image count</b> on to get one tile per image, or turn it off to set the number of tiles yourself.</p>`},
+ {id:'layouts',t:'Layouts',h:`
+  <p>The layout decides how the tiles are arranged. The sidebar only shows the settings that the chosen layout uses.</p>
+  <ul>
+   <li><b>Square:</b> an even grid. <b>Masonry:</b> columns of tiles with different heights. <b>Bento:</b> a mix of cell sizes.</li>
+   <li><b>Wave</b> and <b>Meander:</b> tiles that follow a flowing path.</li>
+   <li><b>Bezier path:</b> tiles follow a curve you draw yourself.</li>
+   <li><b>Sunflower:</b> a spiral. <b>Scatter:</b> loose, tilted tiles. <b>Rings:</b> tiles on circles.</li>
+   <li><b>Carousel</b> and <b>Curved wall:</b> 3D layouts with perspective.</li>
+   <li><b>Fly-through:</b> tiles rushing toward you like a tunnel.</li>
+  </ul>
+  <h4>Common layout settings</h4>
+  <ul>
+   <li><b>Tiles / Columns:</b> how many tiles, and how many columns, lanes, rings or rows.</li>
+   <li><b>Tile shape:</b> match the images, randomize, or pick a ratio.</li>
+   <li><b>Margin:</b> the space around the grid. <b>Margin matches gap</b> keeps them equal.</li>
+   <li><b>Grid rotation / Scene rotation:</b> turns the whole layout.</li>
+   <li><b>Variety, Sway, Waves, Spiral angle, Perspective, Wall arc, Tile size, Follow path, Tilt jitter:</b> shape the layouts that have them.</li>
+   <li><b>Reroll layout:</b> a new random arrangement.</li>
+  </ul>
+  <h4>Drawing a Bezier path</h4>
+  <p>With the Bezier path layout, a toolbar appears on the preview. Use the select tool to move points and handles, the add tool to click a new point onto the curve, and the delete tool to remove one. You can also press Delete with a point selected. Smooth handles evens out a curve. The shape buttons give you an S-curve, a loop, a zigzag or an arc. Close path joins the end to the start, and the eye shows or hides the curve.</p>`},
+ {id:'tile-style',t:'Tile style',h:`
+  <ul>
+   <li><b>Gap:</b> the space between tiles.</li>
+   <li><b>Corner radius:</b> rounds the corners. It works on every layout, including the 3D ones.</li>
+   <li><b>Frame</b> and <b>Frame color:</b> a border around each image. <b>Polaroid bottom edge</b> makes the bottom border thicker.</li>
+   <li><b>Back side color</b> and <b>amount</b> (Carousel): in a carousel you see the back of the cards on the far side. At 0% you see the picture mirrored, as if seen from behind. At 100% you see only the color. In between, the color sits over the picture.</li>
+   <li><b>Drop shadow:</b> for the free layouts. The 3D layouts have no shadow.</li>
+   <li><b>Image fit:</b> Fill tile crops the image to fill the tile. Fit inside shows the whole image.</li>
+  </ul>`},
+ {id:'canvas',t:'Canvas',h:`
+  <ul>
+   <li><b>Format:</b> 1:1, 4:5, 3:4, 2:3, 9:16 or 16:9.</li>
+   <li><b>Short side:</b> the size of the shorter edge, from 720 px to 2160 px (4K).</li>
+   <li><b>Background:</b> the color behind the tiles.</li>
+  </ul>
+  <p>The box at the bottom left of the preview shows the canvas size, the frame rate, and the number of tiles and images.</p>`},
+ {id:'reveal',t:'Reveal',h:`
+  <p>The reveal is how the tiles appear at the start of each loop.</p>
+  <ul>
+   <li><b>Style:</b> None, Fade, Pop, Slide up, Slide from right, Slide from left, Flip, Wipe or Spin.</li>
+   <li><b>Order:</b> In sequence, Random, Center out, Edges in, Diagonal, Columns or Rows.</li>
+   <li><b>Stagger:</b> the delay between one tile and the next.</li>
+   <li><b>Tile duration:</b> how long each tile takes to appear.</li>
+   <li><b>Reverse out at the end:</b> the tiles leave again before the loop ends.</li>
+  </ul>
+  <p>The reveal runs once at the start of each loop.</p>`},
+ {id:'motion',t:'Motion',h:`
+  <ul>
+   <li><b>Scroll:</b> moves the tiles up, down, left or right in the grid layouts.</li>
+   <li><b>Alternate per column or row:</b> makes neighbors move in opposite directions or at different speeds.</li>
+   <li><b>Flow:</b> moves the tiles along their path in the free and 3D layouts, forward or backward.</li>
+   <li><b>Loops per cycle:</b> how many times the scroll or flow repeats in one loop.</li>
+   <li><b>Camera</b> and <b>Camera amount:</b> Push in, Pull out, Pan, or Float.</li>
+   <li><b>Move images inside tiles</b> and <b>Drift amount:</b> a slow movement of each picture inside its tile.</li>
+   <li><b>Tile float:</b> a gentle hovering of the tiles in the free layouts.</li>
+   <li><b>Swap images over time:</b> changes the pictures during the loop. <b>Swap every</b> sets how often and <b>Crossfade</b> how smooth.</li>
+  </ul>
+  <p>Float and scroll loop seamlessly. Push, pull and pan run once per loop.</p>`},
+ {id:'timeline',t:'Timeline and frame rate',h:`
+  <ul>
+   <li><b>Loop length:</b> from 3 to 30 seconds.</li>
+   <li><b>Frame rate:</b> 10, 12, 15, 20, 24, 30 or 60 fps. One setting for video and GIF.</li>
+  </ul>
+  <p>10 and 12 fps work better with short loops, so choosing either one sets the loop length to 5 seconds. You can change it afterward.</p>
+  <h4>Posterized low frame rates</h4>
+  <p>Many players and platforms show 12 fps unevenly. To avoid that, a video at a low frame rate is saved at a regular rate and each picture is held for several frames: 12 fps is saved at 24 fps with every picture held twice, and 10 and 15 fps are saved at 30. The motion still updates at the rate you chose.</p>
+  <h4>Playback</h4>
+  <p>Under the preview, the play button starts and stops the loop, the slider moves to any moment, and the loop switch repeats it. The space bar also plays and pauses.</p>`},
+ {id:'sliders',t:'Sliders and shortcuts',h:`
+  <ul>
+   <li><b>Click the number</b> next to a slider to type a value. Press Enter to apply it, or Esc to cancel. The Up and Down arrows nudge it, and Shift makes the steps ten times bigger.</li>
+   <li><b>Double-click the handle</b> of a slider that goes below and above zero, such as the rotation, to reset it to 0.</li>
+   <li><b>Arrow keys</b> move a selected slider one step at a time.</li>
+   <li><b>Space</b> plays and pauses.</li>
+   <li><b>Esc</b> closes windows.</li>
+   <li><b>Delete</b> removes the selected point on a Bezier path.</li>
+  </ul>`},
+ {id:'save-image',t:'Saving an image',h:`
+  <p>Save image exports the frame you are looking at, so pause or drag the timeline to the moment you want. Choose PNG (lossless) or JPEG (smaller) with the switch next to the button. The image has the full canvas size and the highest edge quality.</p>
+  <p>File names look like <code>gridanimator-masonry-4x5-1080x1350.png</code>: the layout, the aspect ratio and the size in pixels.</p>`},
+ {id:'record',t:'Recording video and GIF',h:`
+  <p>The switch next to Record picks Video or GIF. The button then reads Record video or Record GIF. It renders one full loop frame by frame, so the result stays exact even if the preview is slow on your computer. A button shows the progress and lets you cancel, and a chime plays when it is done.</p>
+  <h4>Recording settings (the gear)</h4>
+  <p>The gear inside the Video / GIF switch opens the settings for the one that is selected.</p>
+  <ul>
+   <li><b>Size:</b> 100%, 75%, 50% or 25% of the canvas. Smaller means a smaller file.</li>
+   <li><b>Quality</b> (video): Good, High or Max.</li>
+   <li><b>Colors</b> (GIF): 256, 128, 64 or 32. Fewer colors make a smaller file but can show banding.</li>
+   <li><b>Dithering</b> (GIF): adds fine grain that hides banding in gradients.</li>
+   <li><b>Loop</b> (GIF): Forever or Play once.</li>
+   <li><b>Motion blur:</b> blends each frame with the moments around it. It only applies at 15 fps or less, and it makes the render slower.</li>
+  </ul>
+  <p>The line at the bottom of the settings shows the size, the number of frames and a rough file size.</p>
+  <h4>Good to know</h4>
+  <ul>
+   <li>The frame rate comes from the Timeline. A GIF can&rsquo;t go above 50 fps.</li>
+   <li>Video is saved as MP4 when your browser can, otherwise as WebM.</li>
+   <li>If your browser can&rsquo;t render frame by frame, it records the preview live instead. Keep the tab visible until it finishes.</li>
+   <li>The first download asks you to follow on Instagram. It is an honor system, and it unlocks the download.</li>
+  </ul>`},
+ {id:'tips',t:'Tips and troubleshooting',h:`
+  <ul>
+   <li><b>Best on a laptop or desktop.</b> On a screen under 1024 &times; 600 the tool shows a notice instead of the controls.</li>
+   <li><b>Light or dark:</b> the round button in the top right switches the look.</li>
+   <li><b>Preview feels slow on a 3D layout?</b> During playback the tool lowers the smoothing to keep up. Paused frames, images and exports always use full quality.</li>
+   <li><b>Smaller files:</b> lower the size, the frame rate or the loop length, or in a GIF use fewer colors.</li>
+  </ul>`}
+];
+(function(){
+  const root=document.getElementById('guide');if(!root)return;
+  const nav=document.getElementById('guideNav'),body=document.getElementById('guideBody'),log=document.getElementById('guideLog');
+  const tabs=[...root.querySelectorAll('[data-gtab]')],dot=document.getElementById('guideDot');
+  const SEEN='gridAnimatorSeenVersion';
+  const seenV=()=>{try{return localStorage.getItem(SEEN)}catch(e){return null}};
+  const markSeen=()=>{try{localStorage.setItem(SEEN,CHANGELOG[0].v)}catch(e){}if(dot)dot.hidden=true};
+  if(dot)dot.hidden=seenV()===CHANGELOG[0].v;
+  nav.innerHTML=GUIDE.map(s=>`<a href="#guide/${s.id}" data-s="${s.id}">${s.t}</a>`).join('');
+  body.innerHTML=GUIDE.map(s=>`<section id="g-${s.id}" data-s="${s.id}"><h2>${s.t}</h2>${s.h}</section>`).join('');
+  log.innerHTML=CHANGELOG.map((c,i)=>`<article><header><h3>${c.v}</h3><span>${c.date}</span>${i===0?'<mark>Latest</mark>':''}</header><ul>${c.items.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
+  let lastFocus=null,tab='guide';
+  const setTab=t=>{
+    tab=t;tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.gtab===t)));
+    root.classList.toggle('show-log',t==='log');
+    if(t==='log')markSeen();
+  };
+  const hashFor=(t,s)=>t==='log'?'#whats-new':(s?'#guide/'+s:'#guide');
+  function open(t,s){
+    if(!root.classList.contains('on')){lastFocus=document.activeElement}
+    root.classList.add('on');setTab(t||'guide');
+    document.body.classList.add('guide-open');
+    try{history.replaceState(null,'',hashFor(tab,s))}catch(e){}
+    if(tab==='guide'){
+      if(s){const n=document.getElementById('g-'+s);if(n)n.scrollIntoView({block:'start'})}else body.scrollTop=0;
+    }
+    document.getElementById('guideClose').focus();
+  }
+  function close(){
+    root.classList.remove('on');document.body.classList.remove('guide-open');
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+    if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}
+  }
+  window.gaOpenGuide=open;window.gaCloseGuide=close;
+  document.getElementById('btnGuide').addEventListener('click',()=>open('guide'));
+  document.getElementById('guideClose').addEventListener('click',close);
+  tabs.forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.gtab);try{history.replaceState(null,'',hashFor(tab))}catch(e){}}));
+  nav.addEventListener('click',e=>{
+    const a=e.target.closest('a[data-s]');if(!a)return;e.preventDefault();
+    const n=document.getElementById('g-'+a.dataset.s);if(n)n.scrollIntoView({block:'start',behavior:'smooth'});
+    try{history.replaceState(null,'','#guide/'+a.dataset.s)}catch(err){}
+  });
+  /* highlight the section being read */
+  body.addEventListener('scroll',()=>{
+    if(tab!=='guide')return;
+    const top=body.getBoundingClientRect().top+24;let cur=GUIDE[0].id;
+    body.querySelectorAll('section').forEach(s=>{if(s.getBoundingClientRect().top<=top)cur=s.dataset.s});
+    nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.s===cur));
+  },{passive:true});
+  nav.querySelector('a').classList.add('on');
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('on')){e.stopPropagation();close()}},true);
+  /* direct links: #guide, #guide/section, #whats-new */
+  const fromHash=()=>{
+    const h=location.hash;
+    if(h==='#whats-new')open('log');
+    else if(h.startsWith('#guide')){const s=h.split('/')[1];open('guide',GUIDE.some(x=>x.id===s)?s:null)}
+    else if(root.classList.contains('on')&&!h)close();
+  };
+  addEventListener('hashchange',fromHash);
+  if(location.hash==='#whats-new'||location.hash.startsWith('#guide'))setTimeout(fromHash,50);
+  /* links from About */
+  const aw=document.getElementById('aboutWhatsNew'),ag=document.getElementById('aboutGuide');
+  const fromAbout=t=>e=>{e.preventDefault();const ab=document.getElementById('about');if(ab)ab.classList.remove('on');open(t)};
+  if(aw)aw.addEventListener('click',fromAbout('log'));
+  if(ag)ag.addEventListener('click',fromAbout('guide'));
 })();
 
 </script>
